@@ -54,6 +54,8 @@
 "Horizontal" = "横方向";
 "Speed for this direction only. The scrolling speed above changes both." = "この方向だけの速さです。上のスクロールの速さを変えると両方が変わります。";
 "Follow the scrolling speed above" = "上のスクロールの速さに合わせる";
+"Relative to the pointer speed above: ×2 moves twice as far in this direction. Magic Mouse only." = "上のポインタの速さに対する倍率です。×2 にするとこの方向に 2 倍動きます。Magic Mouse のみ。";
+"Same as the pointer speed above" = "上のポインタの速さと同じにする";
 "Scroll direction" = "スクロールの方向";
 "Direction" = "方向";
 "Natural" = "ナチュラル";

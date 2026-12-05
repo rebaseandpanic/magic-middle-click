@@ -54,6 +54,8 @@
 "Horizontal" = "Horizontal";
 "Speed for this direction only. The scrolling speed above changes both." = "Velocidade só para esta direção. A velocidade de rolagem acima muda as duas.";
 "Follow the scrolling speed above" = "Seguir a velocidade de rolagem acima";
+"Relative to the pointer speed above: ×2 moves twice as far in this direction. Magic Mouse only." = "Em relação à velocidade do ponteiro acima: ×2 move o dobro nesta direção. Só Magic Mouse.";
+"Same as the pointer speed above" = "Igual à velocidade do ponteiro acima";
 "Scroll direction" = "Direção da rolagem";
 "Direction" = "Direção";
 "Natural" = "Natural";

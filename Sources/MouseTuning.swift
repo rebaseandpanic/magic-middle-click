@@ -19,6 +19,9 @@ final class MouseTuning {
     /// Per-axis factor on top of the scrolling multiplier. Wider than needed (the result is clamped to
     /// scrollMultiplierRange anyway); it only keeps odd stored values from breaking anything.
     static let scrollTrimRange: ClosedRange<Double> = 0.04...25
+    /// Magic Mouse pointer factor for one direction, on top of the pointer speed (1 = same as the pointer speed).
+    /// HID applies one speed to both directions, so this one is applied by EventTap.
+    static let pointerTrimRange: ClosedRange<Double> = 0.2...5
 
     private enum HIDKey {
         static let pointer = "HIDMouseAcceleration"

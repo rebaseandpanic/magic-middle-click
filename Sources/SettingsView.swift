@@ -280,6 +280,25 @@ private struct MotionTab: View {
                      systemValue: tuning.systemPointerSpeed,
                      range: MouseTuning.pointerRange,
                      note: L("System Settings goes up to %@; here you can go further.", SpeedRow.format(MouseTuning.systemPointerMax)),
+                     // The pointer speed isn't a multiplier, so these show the factor itself (×1 = same as above).
+                     accessory: AnyView(VStack(alignment: .leading, spacing: 4) {
+                         AxisSpeedRow(symbol: "arrow.left.and.right", title: L("Horizontal"),
+                                      value: settings.pointerTrimHorizontal ?? 1,
+                                      custom: settings.pointerTrimHorizontal != nil,
+                                      range: MouseTuning.pointerTrimRange,
+                                      help: L("Relative to the pointer speed above: ×2 moves twice as far in this direction. Magic Mouse only."),
+                                      resetHelp: L("Same as the pointer speed above"),
+                                      set: { settings.pointerTrimHorizontal = AppSettings.pointerTrim(forAxisFactor: $0) },
+                                      reset: { settings.pointerTrimHorizontal = nil })
+                         AxisSpeedRow(symbol: "arrow.up.and.down", title: L("Vertical"),
+                                      value: settings.pointerTrimVertical ?? 1,
+                                      custom: settings.pointerTrimVertical != nil,
+                                      range: MouseTuning.pointerTrimRange,
+                                      help: L("Relative to the pointer speed above: ×2 moves twice as far in this direction. Magic Mouse only."),
+                                      resetHelp: L("Same as the pointer speed above"),
+                                      set: { settings.pointerTrimVertical = AppSettings.pointerTrim(forAxisFactor: $0) },
+                                      reset: { settings.pointerTrimVertical = nil })
+                     }),
                      set: { settings.pointerSpeed = $0 })
 
             VStack(alignment: .leading, spacing: 6) {
@@ -310,11 +329,17 @@ private struct MotionTab: View {
                          AxisSpeedRow(symbol: "arrow.up.and.down", title: L("Vertical"),
                                       value: settings.verticalScrollMultiplier,
                                       custom: settings.scrollTrimVertical != nil,
+                                      range: MouseTuning.scrollMultiplierRange,
+                                      help: L("Speed for this direction only. The scrolling speed above changes both."),
+                                      resetHelp: L("Follow the scrolling speed above"),
                                       set: { settings.scrollTrimVertical = settings.scrollTrim(settings.scrollTrimVertical, forAxisSpeed: $0) },
                                       reset: { settings.scrollTrimVertical = nil })
                          AxisSpeedRow(symbol: "arrow.left.and.right", title: L("Horizontal"),
                                       value: settings.horizontalScrollMultiplier,
                                       custom: settings.scrollTrimHorizontal != nil,
+                                      range: MouseTuning.scrollMultiplierRange,
+                                      help: L("Speed for this direction only. The scrolling speed above changes both."),
+                                      resetHelp: L("Follow the scrolling speed above"),
                                       set: { settings.scrollTrimHorizontal = settings.scrollTrim(settings.scrollTrimHorizontal, forAxisSpeed: $0) },
                                       reset: { settings.scrollTrimHorizontal = nil })
                      }),
@@ -389,13 +414,16 @@ private struct SpeedRow: View {
     }
 }
 
-/// Speed of one scrolling axis, under the general one. Shows the speed actually applied; moving it gives
-/// the axis its own factor relative to the general speed, and reset (nil) makes it follow the general speed again.
+/// Speed of one axis (scrolling or pointer), under the general one. Moving it gives the axis its own factor,
+/// and reset (nil) makes it follow the general speed again.
 private struct AxisSpeedRow: View {
     let symbol: String
     let title: String
     let value: Double
     let custom: Bool
+    let range: ClosedRange<Double>
+    let help: String
+    let resetHelp: String
     let set: (Double) -> Void
     let reset: () -> Void
 
@@ -407,15 +435,15 @@ private struct AxisSpeedRow: View {
                 .foregroundStyle(custom ? Color.primary : Color.secondary)
                 .frame(width: 40, alignment: .trailing)
             Slider(value: Binding(get: { value }, set: { set(($0 * 10).rounded() / 10) }),
-                   in: MouseTuning.scrollMultiplierRange)
-                .help(L("Speed for this direction only. The scrolling speed above changes both."))
+                   in: range)
+                .help(help)
                 .accessibilityLabel(Text(title))
             Button(action: reset) { Image(systemName: "arrow.counterclockwise") }
                 .buttonStyle(.borderless)
                 .disabled(!custom)
-                .help(L("Follow the scrolling speed above"))
+                .help(resetHelp)
                 .accessibilityLabel(Text(title))
-                .accessibilityHint(Text(L("Follow the scrolling speed above")))
+                .accessibilityHint(Text(resetHelp))
         }
         .font(.callout)
         .controlSize(.small)

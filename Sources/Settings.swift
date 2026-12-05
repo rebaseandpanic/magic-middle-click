@@ -14,6 +14,8 @@ final class AppSettings: ObservableObject {
         static let scrollMultiplier = "scrollMultiplier"
         static let scrollTrimVertical = "scrollTrimVertical"
         static let scrollTrimHorizontal = "scrollTrimHorizontal"
+        static let pointerTrimHorizontal = "pointerTrimHorizontal"
+        static let pointerTrimVertical = "pointerTrimVertical"
         static let naturalScroll = "naturalScroll"
         static let disableAcceleration = "disableAcceleration"
         static let launchedBefore = "launchedBefore"
@@ -47,6 +49,14 @@ final class AppSettings: ObservableObject {
             if pointerSpeed == nil && oldValue != nil { tuning.restorePointerSpeed() }
             applyMotion()
         }
+    }
+
+    /// Magic Mouse pointer factor for horizontal / vertical movement on top of the pointer speed, or nil (×1).
+    @Published var pointerTrimHorizontal: Double? {
+        didSet { store(pointerTrimHorizontal, Key.pointerTrimHorizontal); applyMotion() }
+    }
+    @Published var pointerTrimVertical: Double? {
+        didSet { store(pointerTrimVertical, Key.pointerTrimVertical); applyMotion() }
     }
 
     /// Whether pointer acceleration is off in macOS (System Settings → Mouse → Advanced). Read-only for the app;
@@ -89,6 +99,10 @@ final class AppSettings: ObservableObject {
         scrollMultiplier = (defaults.object(forKey: Key.scrollMultiplier) as? Double).map { min(max($0, MouseTuning.scrollMultiplierRange.lowerBound), MouseTuning.scrollMultiplierRange.upperBound) }
         scrollTrimVertical = AppSettings.sanitizedTrim(defaults.object(forKey: Key.scrollTrimVertical) as? Double)
         scrollTrimHorizontal = AppSettings.sanitizedTrim(defaults.object(forKey: Key.scrollTrimHorizontal) as? Double)
+        pointerTrimHorizontal = AppSettings.sanitizedTrim(defaults.object(forKey: Key.pointerTrimHorizontal) as? Double,
+                                                          in: MouseTuning.pointerTrimRange)
+        pointerTrimVertical = AppSettings.sanitizedTrim(defaults.object(forKey: Key.pointerTrimVertical) as? Double,
+                                                        in: MouseTuning.pointerTrimRange)
         naturalScroll = defaults.object(forKey: Key.naturalScroll) as? Bool
         systemAccelerationOff = tuning.systemAccelerationOff
         migrateOldSettings()
@@ -119,9 +133,13 @@ final class AppSettings: ObservableObject {
             EventTap.shared.invertMouseScroll = false
             EventTap.shared.verticalScrollMultiplier = 1
             EventTap.shared.horizontalScrollMultiplier = 1
+            EventTap.shared.horizontalPointerFactor = 1
+            EventTap.shared.verticalPointerFactor = 1
             return
         }
         if let pointerSpeed { tuning.setPointerSpeed(pointerSpeed) }
+        EventTap.shared.horizontalPointerFactor = pointerTrimHorizontal ?? 1
+        EventTap.shared.verticalPointerFactor = pointerTrimVertical ?? 1
         EventTap.shared.verticalScrollMultiplier = verticalScrollMultiplier
         EventTap.shared.horizontalScrollMultiplier = horizontalScrollMultiplier
         let wantNatural = naturalScroll ?? tuning.systemNaturalScroll
@@ -135,6 +153,8 @@ final class AppSettings: ObservableObject {
         EventTap.shared.invertMouseScroll = false
         EventTap.shared.verticalScrollMultiplier = 1
         EventTap.shared.horizontalScrollMultiplier = 1
+        EventTap.shared.horizontalPointerFactor = 1
+        EventTap.shared.verticalPointerFactor = 1
     }
 
     /// General speed × axis trim, kept within the slider range. The trim itself is kept, so the ratio
@@ -156,11 +176,17 @@ final class AppSettings: ObservableObject {
         return abs(newTrim - 1) < 0.001 ? nil : newTrim
     }
 
+    /// New pointer factor for an axis whose slider reports `value`; nil (follow the pointer speed) at ×1.
+    static func pointerTrim(forAxisFactor value: Double) -> Double? {
+        guard let trim = sanitizedTrim(value, in: MouseTuning.pointerTrimRange) else { return nil }
+        return abs(trim - 1) < 0.001 ? nil : trim
+    }
+
     /// Stored trims that aren't a positive finite number are ignored (the axis follows the general speed);
-    /// the rest is kept within scrollTrimRange.
-    private static func sanitizedTrim(_ trim: Double?) -> Double? {
+    /// the rest is kept within `range`.
+    private static func sanitizedTrim(_ trim: Double?, in range: ClosedRange<Double> = MouseTuning.scrollTrimRange) -> Double? {
         guard let trim, trim.isFinite, trim > 0 else { return nil }
-        return min(max(trim, MouseTuning.scrollTrimRange.lowerBound), MouseTuning.scrollTrimRange.upperBound)
+        return min(max(trim, range.lowerBound), range.upperBound)
     }
 
     /// Re-reads the macOS settings the app shows but can't change.

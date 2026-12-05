@@ -54,6 +54,8 @@
 "Horizontal" = "가로";
 "Speed for this direction only. The scrolling speed above changes both." = "이 방향에만 적용되는 속도입니다. 위의 스크롤 속도를 바꾸면 둘 다 바뀝니다.";
 "Follow the scrolling speed above" = "위의 스크롤 속도 따르기";
+"Relative to the pointer speed above: ×2 moves twice as far in this direction. Magic Mouse only." = "위의 포인터 속도에 대한 배율입니다. ×2로 하면 이 방향으로 두 배 움직입니다. Magic Mouse 전용.";
+"Same as the pointer speed above" = "위의 포인터 속도와 같게";
 "Scroll direction" = "스크롤 방향";
 "Direction" = "방향";
 "Natural" = "자연스럽게";

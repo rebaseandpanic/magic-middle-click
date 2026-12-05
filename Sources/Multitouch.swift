@@ -84,6 +84,7 @@ final class Multitouch {
         guard let createList, let register, let startDevice else { return }
         guard let list = createList()?.takeRetainedValue() else { return }
         deviceList = list
+        var registryIDs: Set<UInt64> = []
         for i in 0..<CFArrayGetCount(list) {
             guard let raw = CFArrayGetValueAtIndex(list, i) else { continue }
             let device = UnsafeMutableRawPointer(mutating: raw)
@@ -96,10 +97,15 @@ final class Multitouch {
             register(device, contactCallback)
             startDevice(device, 0)
             mice.append(device)
+            registryIDs.formUnion(registryChain(of: device))
         }
         GestureEngine.shared.process([])
         let count = mice.count
-        DispatchQueue.main.async { self.onDevicesChanged?(count) }
+        let ids = registryIDs
+        DispatchQueue.main.async {
+            EventTap.shared.mouseRegistryIDs = ids
+            self.onDevicesChanged?(count)
+        }
     }
 
     func stopAll() {
@@ -147,6 +153,37 @@ final class Multitouch {
             IOObjectRelease(obj)
             obj = IOIteratorNext(iterator)
         }
+    }
+
+    /// Registry entry IDs of the mouse's multitouch service and its parents, up to and including the HID device.
+    /// Pointer events carry the ID of the service that sent them (CGEvent field 87), which is one of these or
+    /// sits below the same HID device. Stopping at the HID device keeps shared parents (the Bluetooth controller,
+    /// which a trackpad may also hang from) out of the set.
+    private func registryChain(of device: UnsafeMutableRawPointer) -> [UInt64] {
+        guard let getService else { return [] }
+        // Owned by the device: retained here only because the walk below releases what it leaves.
+        var entry = getService(device)
+        guard entry != 0 else { return [] }
+        IOObjectRetain(entry)
+        var ids: [UInt64] = []
+        var chain: [String] = []
+        var reachedHIDDevice = false
+        for _ in 0..<6 {
+            var id: UInt64 = 0
+            if IORegistryEntryGetRegistryEntryID(entry, &id) == KERN_SUCCESS { ids.append(id) }
+            let className = IOObjectCopyClass(entry)?.takeRetainedValue() as String? ?? "?"
+            chain.append("\(className) \(id)")
+            if IOObjectConformsTo(entry, "IOHIDDevice") != 0 { reachedHIDDevice = true; break }
+            var parent: io_registry_entry_t = 0
+            guard IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent) == KERN_SUCCESS else { break }
+            IOObjectRelease(entry)
+            entry = parent
+        }
+        IOObjectRelease(entry)
+        // Without a HID device in sight, keep only the service itself: a parent might be shared with the trackpad.
+        if !reachedHIDDevice { ids = Array(ids.prefix(1)) }
+        appLog.notice("Magic Mouse services: \(chain.joined(separator: " < "), privacy: .public)")
+        return ids
     }
 
     private func parserType(of device: UnsafeMutableRawPointer) -> Int {

@@ -54,6 +54,8 @@
 "Horizontal" = "Горизонталь";
 "Speed for this direction only. The scrolling speed above changes both." = "Скорость только по этой оси. Общая скорость прокрутки выше меняет обе оси.";
 "Follow the scrolling speed above" = "Использовать общую скорость прокрутки";
+"Relative to the pointer speed above: ×2 moves twice as far in this direction. Magic Mouse only." = "Относительно скорости указателя выше: ×2 — вдвое дальше по этой оси. Только Magic Mouse.";
+"Same as the pointer speed above" = "Как скорость указателя выше";
 "Scroll direction" = "Направление прокрутки";
 "Direction" = "Направление";
 "Natural" = "Естественное";

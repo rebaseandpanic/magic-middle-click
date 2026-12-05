@@ -54,6 +54,8 @@
 "Horizontal" = "水平";
 "Speed for this direction only. The scrolling speed above changes both." = "仅此方向的速度。上方的滚动速度会同时改变两者。";
 "Follow the scrolling speed above" = "跟随上方的滚动速度";
+"Relative to the pointer speed above: ×2 moves twice as far in this direction. Magic Mouse only." = "相对于上方的指针速度：×2 表示在此方向上移动两倍距离。仅限 Magic Mouse。";
+"Same as the pointer speed above" = "与上方的指针速度相同";
 "Scroll direction" = "滚动方向";
 "Direction" = "方向";
 "Natural" = "自然";
