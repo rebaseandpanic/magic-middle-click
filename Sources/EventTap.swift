@@ -254,19 +254,16 @@ final class EventTap {
             return
         }
 
-        // The pointer goes where it was put plus the scaled movement. A direction at ×1 keeps macOS's position
-        // exactly (it was never warped, so the two agree); the other is put on whole pixels (a warp lands on whole
-        // pixels anyway) and the rest is carried.
-        if kx == 1 { motion.carry.x = 0 }
-        if ky == 1 { motion.carry.y = 0 }
+        // The pointer goes where it was put plus the scaled movement, on whole pixels, with the rest carried. Both
+        // directions, ×1 included: a warp drops the fractions of both (Mac Mouse Fix sees it floored), and slow
+        // movement after macOS acceleration is mostly fractions, so a direction at ×1 would stand still.
         let wantX = Double(target.x) + kx * moved.x + motion.carry.x
         let wantY = Double(target.y) + ky * moved.y + motion.carry.y
-        let wanted = CGPoint(x: kx == 1 ? location.x : CGFloat(wantX.rounded(.down)),
-                             y: ky == 1 ? location.y : CGFloat(wantY.rounded(.down)))
+        let wanted = CGPoint(x: wantX.rounded(.down), y: wantY.rounded(.down))
         let point = clampToDisplays(wanted)
         // Stopped at an edge: nothing left to carry that way.
-        motion.carry = (kx != 1 && point.x == wanted.x ? wantX - Double(point.x) : 0,
-                        ky != 1 && point.y == wanted.y ? wantY - Double(point.y) : 0)
+        motion.carry = (point.x == wanted.x ? wantX - Double(point.x) : 0,
+                        point.y == wanted.y ? wantY - Double(point.y) : 0)
 
         // The cursor position right now tells whether the previous warp had landed when this event was made.
         if motionLogBudget > 0 {
