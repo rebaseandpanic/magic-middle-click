@@ -21,8 +21,10 @@ final class EventTap {
 
     /// Reverse the direction of scrolling that comes from the Magic Mouse (set by AppSettings).
     var invertMouseScroll = false
-    /// Multiplier for scrolling that comes from the Magic Mouse (set by AppSettings; 1 = unchanged).
-    var scrollMultiplier: Double = 1
+    /// Multipliers for vertical and horizontal scrolling that comes from the Magic Mouse
+    /// (set by AppSettings; 1 = unchanged).
+    var verticalScrollMultiplier: Double = 1
+    var horizontalScrollMultiplier: Double = 1
     /// The current scroll gesture started with a finger on the Magic Mouse.
     private var scrollFromMouse = false
     private var lineRemainder: (Double, Double) = (0, 0)
@@ -98,13 +100,19 @@ final class EventTap {
         if momentum == 0 && (phase == 0 || phase == 1 || phase == 128) {
             let fromMouse = GestureEngine.shared.isTouched
             if phase == 1 {
-                appLog.notice("Scroll: mouse \(fromMouse, privacy: .public), x\(self.scrollMultiplier, privacy: .public), invert \(self.invertMouseScroll, privacy: .public)")
+                appLog.notice("Scroll: mouse \(fromMouse, privacy: .public), vertical x\(self.verticalScrollMultiplier, privacy: .public), horizontal x\(self.horizontalScrollMultiplier, privacy: .public), invert \(self.invertMouseScroll, privacy: .public)")
             }
             if fromMouse != scrollFromMouse || phase != 0 { lineRemainder = (0, 0); pointRemainder = (0, 0) }
             scrollFromMouse = fromMouse
         }
-        let factor = scrollMultiplier * (invertMouseScroll ? -1 : 1)
-        guard scrollFromMouse, factor != 1 else { return }
+        // Axis 1 is vertical, axis 2 horizontal.
+        let sign: Double = invertMouseScroll ? -1 : 1
+        let factor1 = verticalScrollMultiplier * sign
+        let factor2 = horizontalScrollMultiplier * sign
+        guard scrollFromMouse, factor1 != 1 || factor2 != 1 else { return }
+        // An axis at ×1 passes through exactly: drop what it carried over from another speed.
+        if factor1 == 1 { lineRemainder.0 = 0; pointRemainder.0 = 0 }
+        if factor2 == 1 { lineRemainder.1 = 0; pointRemainder.1 = 0 }
 
         // Read everything before writing: setting one field can recompute the others.
         let d1 = Double(event.getIntegerValueField(.scrollWheelEventDeltaAxis1))
@@ -116,12 +124,12 @@ final class EventTap {
 
         // Lines and points are integers: whatever doesn't reach a whole unit is carried to the next event,
         // so small movements aren't lost at low speeds.
-        event.setIntegerValueField(.scrollWheelEventDeltaAxis1, value: EventTap.scaled(d1, factor, &lineRemainder.0))
-        event.setIntegerValueField(.scrollWheelEventDeltaAxis2, value: EventTap.scaled(d2, factor, &lineRemainder.1))
-        event.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1, value: f1 * factor)
-        event.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis2, value: f2 * factor)
-        event.setIntegerValueField(.scrollWheelEventPointDeltaAxis1, value: EventTap.scaled(p1, factor, &pointRemainder.0))
-        event.setIntegerValueField(.scrollWheelEventPointDeltaAxis2, value: EventTap.scaled(p2, factor, &pointRemainder.1))
+        event.setIntegerValueField(.scrollWheelEventDeltaAxis1, value: EventTap.scaled(d1, factor1, &lineRemainder.0))
+        event.setIntegerValueField(.scrollWheelEventDeltaAxis2, value: EventTap.scaled(d2, factor2, &lineRemainder.1))
+        event.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1, value: f1 * factor1)
+        event.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis2, value: f2 * factor2)
+        event.setIntegerValueField(.scrollWheelEventPointDeltaAxis1, value: EventTap.scaled(p1, factor1, &pointRemainder.0))
+        event.setIntegerValueField(.scrollWheelEventPointDeltaAxis2, value: EventTap.scaled(p2, factor2, &pointRemainder.1))
     }
 
     private static func scaled(_ value: Double, _ factor: Double, _ remainder: inout Double) -> Int64 {

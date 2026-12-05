@@ -16,6 +16,9 @@ final class MouseTuning {
     static let optimizedPointerSpeed = 1.8
     /// Scrolling multiplier (1 = same as macOS).
     static let scrollMultiplierRange: ClosedRange<Double> = 0.2...5
+    /// Per-axis factor on top of the scrolling multiplier. Wider than needed (the result is clamped to
+    /// scrollMultiplierRange anyway); it only keeps odd stored values from breaking anything.
+    static let scrollTrimRange: ClosedRange<Double> = 0.04...25
 
     private enum HIDKey {
         static let pointer = "HIDMouseAcceleration"

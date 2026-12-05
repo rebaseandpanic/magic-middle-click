@@ -50,6 +50,10 @@
 "System Settings goes up to %@; here you can go further." = "В Системных настройках максимум — %@; здесь можно выше.";
 "Scrolling speed" = "Скорость прокрутки";
 "When you slide your finger on the mouse. ×1 is the macOS speed. Magic Mouse only." = "При скольжении пальца по мыши. ×1 — скорость macOS. Только для Magic Mouse.";
+"Vertical" = "Вертикаль";
+"Horizontal" = "Горизонталь";
+"Speed for this direction only. The scrolling speed above changes both." = "Скорость только по этой оси. Общая скорость прокрутки выше меняет обе оси.";
+"Follow the scrolling speed above" = "Использовать общую скорость прокрутки";
 "Scroll direction" = "Направление прокрутки";
 "Direction" = "Направление";
 "Natural" = "Естественное";

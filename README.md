@@ -41,7 +41,7 @@ The Apple Magic Mouse has no middle button, and macOS has no setting to add one.
 - **Live finger view.** See your fingers on the mouse and which zone each one would click.
 - **Pointer speed beyond the macOS maximum**, from 0 to 20. System Settings stops at 3.
 - **Optimize button for a Windows-like feel.** It sets classic scrolling and takes you to macOS's own "no acceleration" setting. As soon as you turn acceleration off, it sets a moderate pointer speed. That combination is the closest to how a mouse feels on Windows: direct and predictable.
-- **Magic Mouse scrolling speed**, from ×0.2 to ×5.
+- **Magic Mouse scrolling speed**, from ×0.2 to ×5, with optional separate vertical and horizontal speeds.
 - **Natural or classic scrolling for the mouse only.** Keep natural scrolling on the trackpad and classic scrolling on the Magic Mouse, or the other way round. macOS normally forces one setting for both.
 - **Update notifications** when a new version is released, plus *Check for Updates…* in the menu.
 - **10 languages:** English, Español, Deutsch, Français, Italiano, Português, Русский, 日本語, 简体中文 and 한국어. It follows your Mac's language.
@@ -96,7 +96,7 @@ Yes. The *Pointer speed* slider goes up to 20; System Settings stops at 3.
 Yes. Choose the Magic Mouse direction in *Movement → Scroll direction*. The trackpad keeps whatever macOS has.
 
 **Does it change my trackpad?**
-No. Pointer speed and acceleration only affect mice, and scroll speed and direction only apply when you scroll on the Magic Mouse.
+No. Pointer speed and acceleration only affect mice, and scroll speed and direction only apply when you scroll on the Magic Mouse. One exception: a scroll that starts while a finger rests on the Magic Mouse is treated as mouse scrolling, even if it comes from the trackpad.
 
 **Why does it need the Accessibility permission?**
 To change a click into a different button and to adjust scrolling, an app has to intercept mouse events, and macOS requires the Accessibility permission for that.

@@ -50,6 +50,10 @@
 "System Settings goes up to %@; here you can go further." = "「システム設定」では %@ までですが、ここではそれ以上に設定できます。";
 "Scrolling speed" = "スクロールの速さ";
 "When you slide your finger on the mouse. ×1 is the macOS speed. Magic Mouse only." = "マウス上で指をスライドしたとき。×1 は macOS の速さです。Magic Mouse のみ。";
+"Vertical" = "縦方向";
+"Horizontal" = "横方向";
+"Speed for this direction only. The scrolling speed above changes both." = "この方向だけの速さです。上のスクロールの速さを変えると両方が変わります。";
+"Follow the scrolling speed above" = "上のスクロールの速さに合わせる";
 "Scroll direction" = "スクロールの方向";
 "Direction" = "方向";
 "Natural" = "ナチュラル";

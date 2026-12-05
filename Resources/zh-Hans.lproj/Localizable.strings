@@ -50,6 +50,10 @@
 "System Settings goes up to %@; here you can go further." = "“系统设置”最高只到 %@；在这里可以设得更高。";
 "Scrolling speed" = "滚动速度";
 "When you slide your finger on the mouse. ×1 is the macOS speed. Magic Mouse only." = "在鼠标上滑动手指时。×1 为 macOS 的速度。仅限 Magic Mouse。";
+"Vertical" = "垂直";
+"Horizontal" = "水平";
+"Speed for this direction only. The scrolling speed above changes both." = "仅此方向的速度。上方的滚动速度会同时改变两者。";
+"Follow the scrolling speed above" = "跟随上方的滚动速度";
 "Scroll direction" = "滚动方向";
 "Direction" = "方向";
 "Natural" = "自然";

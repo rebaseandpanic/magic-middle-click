@@ -306,6 +306,18 @@ private struct MotionTab: View {
                      range: MouseTuning.scrollMultiplierRange,
                      note: L("When you slide your finger on the mouse. ×1 is the macOS speed. Magic Mouse only."),
                      format: { "×" + SpeedRow.format($0) },
+                     accessory: AnyView(VStack(alignment: .leading, spacing: 4) {
+                         AxisSpeedRow(symbol: "arrow.up.and.down", title: L("Vertical"),
+                                      value: settings.verticalScrollMultiplier,
+                                      custom: settings.scrollTrimVertical != nil,
+                                      set: { settings.scrollTrimVertical = settings.scrollTrim(settings.scrollTrimVertical, forAxisSpeed: $0) },
+                                      reset: { settings.scrollTrimVertical = nil })
+                         AxisSpeedRow(symbol: "arrow.left.and.right", title: L("Horizontal"),
+                                      value: settings.horizontalScrollMultiplier,
+                                      custom: settings.scrollTrimHorizontal != nil,
+                                      set: { settings.scrollTrimHorizontal = settings.scrollTrim(settings.scrollTrimHorizontal, forAxisSpeed: $0) },
+                                      reset: { settings.scrollTrimHorizontal = nil })
+                     }),
                      set: { settings.scrollMultiplier = $0 })
 
             VStack(alignment: .leading, spacing: 8) {
@@ -340,6 +352,8 @@ private struct SpeedRow: View {
     let range: ClosedRange<Double>
     let note: String
     var format: (Double) -> String = SpeedRow.format
+    /// Shown below the row, after its note and reset button.
+    var accessory: AnyView? = nil
     let set: (Double?) -> Void
 
     /// One decimal, with the user's decimal separator.
@@ -370,7 +384,42 @@ private struct SpeedRow: View {
                     .controlSize(.small)
                     .disabled(value == nil)
             }
+            if let accessory { accessory }
         }
+    }
+}
+
+/// Speed of one scrolling axis, under the general one. Shows the speed actually applied; moving it gives
+/// the axis its own factor relative to the general speed, and reset (nil) makes it follow the general speed again.
+private struct AxisSpeedRow: View {
+    let symbol: String
+    let title: String
+    let value: Double
+    let custom: Bool
+    let set: (Double) -> Void
+    let reset: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 16)
+            Text(title).lineLimit(1).minimumScaleFactor(0.8).frame(width: 100, alignment: .leading)
+            Text("×" + SpeedRow.format(value)).monospacedDigit()
+                .foregroundStyle(custom ? Color.primary : Color.secondary)
+                .frame(width: 40, alignment: .trailing)
+            Slider(value: Binding(get: { value }, set: { set(($0 * 10).rounded() / 10) }),
+                   in: MouseTuning.scrollMultiplierRange)
+                .help(L("Speed for this direction only. The scrolling speed above changes both."))
+                .accessibilityLabel(Text(title))
+            Button(action: reset) { Image(systemName: "arrow.counterclockwise") }
+                .buttonStyle(.borderless)
+                .disabled(!custom)
+                .help(L("Follow the scrolling speed above"))
+                .accessibilityLabel(Text(title))
+                .accessibilityHint(Text(L("Follow the scrolling speed above")))
+        }
+        .font(.callout)
+        .controlSize(.small)
+        .padding(.leading, 24)
     }
 }
 

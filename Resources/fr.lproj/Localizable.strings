@@ -50,6 +50,10 @@
 "System Settings goes up to %@; here you can go further." = "Réglages Système va jusqu’à %@ ; ici, vous pouvez aller au-delà.";
 "Scrolling speed" = "Vitesse de défilement";
 "When you slide your finger on the mouse. ×1 is the macOS speed. Magic Mouse only." = "En faisant glisser le doigt sur la souris. ×1 correspond à la vitesse de macOS. Magic Mouse uniquement.";
+"Vertical" = "Vertical";
+"Horizontal" = "Horizontal";
+"Speed for this direction only. The scrolling speed above changes both." = "Vitesse pour ce sens uniquement. La vitesse de défilement ci-dessus change les deux.";
+"Follow the scrolling speed above" = "Suivre la vitesse de défilement ci-dessus";
 "Scroll direction" = "Sens du défilement";
 "Direction" = "Sens";
 "Natural" = "Naturel";

@@ -50,6 +50,10 @@
 "System Settings goes up to %@; here you can go further." = "System Settings goes up to %@; here you can go further.";
 "Scrolling speed" = "Scrolling speed";
 "When you slide your finger on the mouse. ×1 is the macOS speed. Magic Mouse only." = "When you slide your finger on the mouse. ×1 is the macOS speed. Magic Mouse only.";
+"Vertical" = "Vertical";
+"Horizontal" = "Horizontal";
+"Speed for this direction only. The scrolling speed above changes both." = "Speed for this direction only. The scrolling speed above changes both.";
+"Follow the scrolling speed above" = "Follow the scrolling speed above";
 "Scroll direction" = "Scroll direction";
 "Direction" = "Direction";
 "Natural" = "Natural";
